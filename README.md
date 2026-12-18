@@ -372,3 +372,7 @@ npm run check
 `scripts/check.sh` runs the model tests and syntax-checks the server and all
 browser modules. The camera is not covered by an automated browser test in this
 slice.
+
+## License
+
+MIT © 2026 Wei Wu. See [LICENSE](LICENSE).
