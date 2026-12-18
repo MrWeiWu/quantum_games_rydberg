@@ -78,192 +78,6 @@
         </div>
       </section>
 
-      <section id="smallPanel" class="panel game-panel" hidden>
-        <div class="panel-head">
-          <div>
-            <span class="eyebrow">D</span>
-            <h2>Exact density calculator (0–5)</h2>
-          </div>
-          <span class="gate-badge">Full Lindblad · 256×256</span>
-        </div>
-
-        <div id="smallStatus" class="game-status">
-          Enter A and B from 0 to 5. Addition is exact; subtraction uses 4-bit
-          two's complement and supports negative results.
-        </div>
-
-        <div class="qttt-layout">
-          <div class="qttt-main">
-            <div class="calculator-display">
-              <div id="smallExpr" class="calculator-expr">A + B</div>
-              <div id="smallResult" class="calculator-result">0</div>
-              <div class="calculator-bits">
-                8 logical qubits · 3-bit A/B · 4-bit result (low 3 B bits + carry)
-              </div>
-              <div id="smallHistogram" class="calculator-histogram">—</div>
-            </div>
-
-            <div class="calculator-inputs">
-              <label>
-                <span>A (0–5)</span>
-                <input id="smallA" type="number" min="0" max="5" step="1" value="0" />
-              </label>
-              <label>
-                <span>B (0–5)</span>
-                <input id="smallB" type="number" min="0" max="5" step="1" value="0" />
-              </label>
-              <label>
-                <span>Operation</span>
-                <select id="smallOp">
-                  <option value="+">+</option>
-                  <option value="-">−</option>
-                </select>
-              </label>
-              <label class="toggle">
-                <span>Lindblad noise</span>
-                <input id="smallNoise" type="checkbox" checked />
-              </label>
-            </div>
-
-            <details class="model-card" open>
-              <summary>Noise channels</summary>
-              <div class="field-grid">
-                <label>
-                  <span>T1 (µs)</span>
-                  <input id="smallT1" type="number" min="1" max="100000" step="100" value="10000" />
-                </label>
-                <label>
-                  <span>T2 (µs)</span>
-                  <input id="smallT2" type="number" min="1" max="50000" step="100" value="5000" />
-                </label>
-                <label>
-                  <span>Gate time (µs)</span>
-                  <input id="smallGateTime" type="number" min="0.01" max="5" step="0.01" value="0.2" />
-                </label>
-                <label>
-                  <span>Readout error</span>
-                  <input id="smallReadout" type="number" min="0" max="0.3" step="0.005" value="0.01" />
-                </label>
-              </div>
-            </details>
-
-            <div class="step-row calculator-actions">
-              <button id="smallCompute" class="run-button" type="button">Compute density</button>
-            </div>
-          </div>
-
-          <div class="qttt-side">
-            <div class="gate-lab-block">
-              <div class="gate-lab-label">Registers</div>
-              <pre id="smallRegisters" class="result gate-state">—</pre>
-            </div>
-            <div class="gate-lab-block">
-              <div class="gate-lab-label">Resources</div>
-              <pre id="smallResource" class="result gate-state">—</pre>
-            </div>
-            <details class="model-card" open>
-              <summary>Model &amp; rules</summary>
-              <p>
-                <strong>Arithmetic.</strong> A and B are 3-bit registers (0–5); a
-                3-bit Cuccaro adder uses 8 logical qubits (A0–A2, B0–B2, C, H).
-                Toffoli gates are expanded into H/T/T†/CNOT.
-              </p>
-              <p class="model-rule">
-                <strong>Exact noise.</strong> The 8-qubit state is stored as a full
-                256×256 density matrix. Each primitive gate is followed by
-                amplitude-damping (T1) and dephasing (T2) channels; the 4-bit result
-                is read with bit-flip readout error. Subtraction inverts the final
-                carry bit so the 4-bit result is signed two's complement (-5…5).
-              </p>
-              <p class="hint">
-                No scaling approximation is used here: this is the full density
-                matrix for 8 qubits. A full surface-code-encoded 0–5 calculator
-                would need about 136 physical qubits and is not simulated.
-              </p>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <section id="surfacePanel" class="panel game-panel" hidden>
-        <div class="panel-head">
-          <div>
-            <span class="eyebrow">E</span>
-            <h2>Surface-code patch</h2>
-          </div>
-          <span class="gate-badge">Code level · distance 3</span>
-        </div>
-
-        <div id="surfaceStatus" class="game-status">
-          A 3×3 data patch with 4 X checks and 4 Z checks. Click a data cell to
-          inject the selected Pauli error, then measure syndromes and decode.
-        </div>
-
-        <div class="qttt-layout">
-          <div class="qttt-main">
-            <div class="surface-layout">
-              <div>
-                <div class="gate-lab-label">Data qubits (X/Z errors)</div>
-                <div id="surfaceGrid" class="surface-grid" aria-label="3 by 3 data qubits"></div>
-              </div>
-              <div>
-                <div class="gate-lab-label">Stabilizer syndrome</div>
-                <pre id="surfaceSyndrome" class="result gate-state surface-syndrome">—</pre>
-              </div>
-            </div>
-
-            <div class="surface-controls">
-              <label>
-                <span>Injected Pauli</span>
-                <select id="surfacePauli">
-                  <option value="X">X (bit flip)</option>
-                  <option value="Z">Z (phase flip)</option>
-                </select>
-              </label>
-              <button id="surfaceLogicalX" class="tool-button" type="button">Logical X</button>
-              <button id="surfaceLogicalZ" class="tool-button" type="button">Logical Z</button>
-              <button id="surfaceMeasure" class="tool-button" type="button">Measure syndrome</button>
-              <button id="surfaceDecode" class="tool-button" type="button">Decode &amp; correct</button>
-              <button id="surfaceReset" class="tool-button" type="button">Reset |0_L⟩</button>
-            </div>
-
-            <div class="gate-lab-block">
-              <div class="gate-lab-label">Logical readout</div>
-              <pre id="surfaceReadout" class="result gate-state">—</pre>
-            </div>
-          </div>
-
-          <div class="qttt-side">
-            <div class="gate-lab-block">
-              <div class="gate-lab-label">Patch resources</div>
-              <pre id="surfaceResource" class="result gate-state">—</pre>
-            </div>
-            <details class="model-card" open>
-              <summary>Model &amp; rules</summary>
-              <p>
-                <strong>Code-level patch.</strong> Nine data qubits sit on a 3×3
-                grid. Four Z-type faces detect X errors and four X-type faces detect
-                Z errors; each face has one ancilla, for 17 physical qubits per
-                logical patch. Single X or Z errors are corrected by a minimum-weight
-                syndrome decoder.
-              </p>
-              <p class="model-rule">
-                <strong>Logical operators.</strong> Logical X is X on the top row;
-                logical Z is Z on the left column. A logical X/Z error has zero
-                syndrome and flips the corresponding logical readout, demonstrating
-                the code distance-3 boundary.
-              </p>
-              <p class="hint">
-                This is a stabilizer/decoder abstraction, not a 17-qubit physical
-                statevector. Eight logical patches would need 136 physical qubits;
-                the 100×100 and 1000×1000 arrays can host many patches, but the
-                full encoded 0–5 arithmetic is not simulated qubit-by-qubit.
-              </p>
-            </details>
-          </div>
-        </div>
-      </section>
-
       <section id="aPanel" class="panel game-panel">
         <div class="panel-head">
           <div>
@@ -420,115 +234,6 @@
           </p>
         </details>
       </section>
-
-      <section id="gatePanel" class="panel game-panel" hidden>
-        <div class="panel-head">
-          <div>
-            <span class="eyebrow">F</span>
-            <h2>Gate lab (Bell pair via CZ)</h2>
-          </div>
-          <span class="gate-badge">2 active qubits</span>
-        </div>
-
-        <div id="gateStatus" class="game-status">
-          MOT on. Press Run shot to load the array, then run the CZ/Bell circuit.
-        </div>
-
-        <div class="gate-lab-body">
-          <div class="gate-lab-block">
-            <div class="gate-lab-label">Circuit</div>
-            <div id="gateCircuit" class="gate-circuit"></div>
-            <p class="hint">
-              CNOT = H(q1) · CZ(q0,q1) · H(q1); final state (|00⟩ + |11⟩)/√2.
-            </p>
-          </div>
-
-          <div class="gate-lab-block">
-            <div class="gate-lab-label">Active qubits</div>
-            <div class="gate-select-row">
-              <label>q0 <select id="gateControlSelect"></select></label>
-              <label>q1 <select id="gateTargetSelect"></select></label>
-            </div>
-            <p class="hint">
-              The active pair is highlighted on the array. Other target atoms stay in |0⟩.
-            </p>
-          </div>
-
-          <div class="gate-lab-block">
-            <div class="gate-lab-label">State / readout</div>
-            <pre id="gateState" class="result gate-state"></pre>
-          </div>
-
-          <details class="model-card" open>
-            <summary>Model &amp; rules</summary>
-            <p>
-              <strong>Circuit.</strong> <code>H(q0) → H(q1) → CZ(q0,q1) → H(q1)</code>
-              prepares <code>(|00⟩ + |11⟩)/√2</code>. Active q0/q1 are chosen from the
-              target array.
-            </p>
-            <p class="model-rule">
-              <strong>Physics.</strong> H is a two-level driven pulse; CZ is a
-              <code>π–2π–π</code> Rydberg blockade sequence on two atoms. Both are evolved
-              as 4×4 and 9×9 density matrices under the Lindblad master equation with
-              T1/T2 and Rydberg-decay jumps.
-            </p>
-            <p class="hint">
-              <strong>What to watch.</strong> The ideal Bell readout gives correlated
-              <code>00</code>/<code>11</code> counts. Turn pulse noise on/off to separate
-              coherent pulse errors from decoherence.
-            </p>
-          </details>
-
-          <details>
-            <summary>Pulse noise</summary>
-            <label class="toggle">
-              <input id="pulseEnabled" type="checkbox" checked />
-              <span>Enable pulse-level noise</span>
-            </label>
-            <div class="field-grid">
-              <label>
-                <span>Ω (MHz)</span>
-                <input id="pulseOmega" type="number" min="0.1" max="2" step="0.05" value="1" />
-              </label>
-              <label>
-                <span>H detuning (MHz)</span>
-                <input id="pulseDetuning" type="number" min="0" max="2" step="0.05" value="1" />
-              </label>
-              <label>
-                <span>H pulse (µs)</span>
-                <input id="pulseHDuration" type="number" min="0.05" max="1" step="0.01" value="0.35" />
-              </label>
-              <label>
-                <span>T1 (µs)</span>
-                <input id="pulseT1" type="number" min="1" max="100000" step="100" value="10000" />
-              </label>
-              <label>
-                <span>T2 (µs)</span>
-                <input id="pulseT2" type="number" min="1" max="50000" step="100" value="5000" />
-              </label>
-              <label>
-                <span>Blockade (MHz)</span>
-                <input id="pulseBlockade" type="number" min="1" max="1000" step="10" value="100" />
-              </label>
-              <label>
-                <span>Rydberg lifetime (µs)</span>
-                <input id="pulseRydbergLifetime" type="number" min="1" max="10000" step="100" value="1000" />
-              </label>
-            </div>
-            <div id="pulseFidelity" class="result"></div>
-            <p class="hint">
-              H pulse: Ω, detuning, duration. CZ: π–2π–π Rydberg blockade sequence. T1/T2 and
-              Rydberg decay are applied as trajectory noise.
-            </p>
-          </details>
-
-          <details>
-            <summary>Program</summary>
-            <pre id="gateProgramText" class="program-text"></pre>
-          </details>
-        </div>
-      </section>
-
       <section id="bPanel" class="panel game-panel" hidden>
         <div class="panel-head">
           <div>
@@ -678,224 +383,6 @@
           </div>
         </div>
       </section>
-
-      <section id="chshPanel" class="panel game-panel" hidden>
-        <div class="panel-head">
-          <div>
-            <span class="eyebrow">G</span>
-            <h2>CHSH Bell duel</h2>
-          </div>
-          <span class="gate-badge">2 atoms · Bell pair</span>
-        </div>
-
-        <div id="chshStatus" class="game-status">
-          Press Run shot to load the array and run a batch of CHSH rounds.
-        </div>
-
-        <div class="gate-lab-body">
-          <div class="gate-lab-block">
-            <div class="gate-lab-label">Duel settings</div>
-            <div class="gate-select-row">
-              <label>Mode
-                <select id="chshMode">
-                  <option value="quantum">Quantum — Bell pair</option>
-                  <option value="classical">Classical — shared bit</option>
-                </select>
-              </label>
-            </div>
-            <label class="control-row">
-              <span>Rounds</span>
-              <input id="chshRounds" type="number" min="1" max="5000" step="1" value="1000" />
-              <output id="chshRoundsOut">1000</output>
-            </label>
-            <p class="hint">
-              Each quantum round uses an independent copy of the prepared Bell pair.
-              Classical strategy: both players answer a shared random bit (75% bound).
-            </p>
-            <div class="step-row">
-              <button id="chshStep" class="tool-button" type="button">Run 1 round</button>
-              <span class="hint">Reuses the Bell pair after a batch has been prepared.</span>
-            </div>
-          </div>
-
-          <div class="gate-lab-block">
-            <div class="gate-lab-label">Scoreboard</div>
-            <pre id="chshScore" class="result gate-state"></pre>
-          </div>
-
-          <div class="gate-lab-block">
-            <div class="gate-lab-label">Last round</div>
-            <div id="chshLast" class="round-card">—</div>
-          </div>
-
-          <details class="model-card" open>
-            <summary>Model &amp; rules</summary>
-            <p>
-              <strong>Game.</strong> A referee sends random bits <code>x,y</code>. Alice
-              and Bob each return one bit <code>a,b</code>; they win when
-              <code>a ⊕ b = x ∧ y</code>. No communication is allowed between them.
-            </p>
-            <p class="model-rule">
-              <strong>Quantum strategy.</strong> A Bell pair
-              <code>(|00⟩ + |11⟩)/√2</code> is prepared with H/CZ. Alice measures
-              <code>Z</code> for <code>x=0</code> and <code>X</code> for
-              <code>x=1</code>; Bob measures <code>(X+Z)/√2</code> or
-              <code>(X−Z)/√2</code>. The observed rate approaches
-              <code>cos²(π/8) ≈ 85.4%</code>.
-            </p>
-            <p class="hint">
-              <strong>Classical twin.</strong> Shared randomness gives at most
-              <code>75%</code>; here both players answer the shared bit. The gap is a
-              Bell inequality violation. Each simulated round uses an independent copy of
-              the prepared Bell density matrix, not a fresh pulse experiment.
-            </p>
-          </details>
-
-          <details>
-            <summary>Program</summary>
-            <pre id="chshProgramText" class="program-text"></pre>
-          </details>
-        </div>
-      </section>
-
-      <section id="bb84Panel" class="panel game-panel" hidden>
-        <div class="panel-head">
-          <div>
-            <span class="eyebrow">H</span>
-            <h2>BB84 quantum detective</h2>
-          </div>
-          <span class="gate-badge">1 atom · sifted key</span>
-        </div>
-
-        <div id="bb84Status" class="game-status">
-          Press Run shot to send a batch of BB84 rounds and check for an eavesdropper.
-        </div>
-
-        <div class="gate-lab-body">
-          <div class="gate-lab-block">
-            <div class="gate-lab-label">Protocol</div>
-            <label class="control-row">
-              <span>Rounds</span>
-              <input id="bb84Rounds" type="number" min="1" max="10000" step="1" value="1000" />
-              <output id="bb84RoundsOut">1000</output>
-            </label>
-            <label class="toggle">
-              <input id="bb84Eve" type="checkbox" checked />
-              <span>Eve intercepts and resends</span>
-            </label>
-            <p class="hint">
-              Alice sends a random bit in a random basis. Bob measures in a random
-              basis; only matching-basis rounds enter the sifted key.
-            </p>
-            <div class="step-row">
-              <button id="bb84Step" class="tool-button" type="button">Run 1 round</button>
-              <span class="hint">Adds one more round after a batch has been sent.</span>
-            </div>
-          </div>
-
-          <div class="gate-lab-block">
-            <div class="gate-lab-label">Comparison</div>
-            <pre id="bb84Score" class="result gate-state"></pre>
-          </div>
-
-          <div class="gate-lab-block">
-            <div class="gate-lab-label">Last round</div>
-            <div id="bb84Last" class="round-card">—</div>
-          </div>
-
-          <details class="model-card" open>
-            <summary>Model &amp; rules</summary>
-            <p>
-              <strong>Protocol.</strong> Alice chooses a random bit and basis
-              (<code>Z</code> or <code>X</code>), prepares <code>|0⟩/|1⟩</code> or
-              <code>|+⟩/|−⟩</code>, and sends the qubit. Bob chooses a random basis and
-              measures. Rounds with matching bases form the sifted key.
-            </p>
-            <p class="model-rule">
-              <strong>Eve.</strong> Intercept-resend: Eve measures in a random basis and
-              resends the collapsed state. Eve's wrong-basis rounds disturb the sifted
-              key, producing about <code>25%</code> errors; the panel flags detection above
-              <code>11%</code>.
-            </p>
-            <p class="hint">
-              <strong>Classical twin.</strong> A classical bit can be copied without
-              disturbance: Eve can learn it and Bob still sees zero errors. This BB84
-              model is an ideal single-qubit protocol, not a pulse-level device run.
-            </p>
-          </details>
-
-          <details>
-            <summary>Program</summary>
-            <pre id="bb84ProgramText" class="program-text"></pre>
-          </details>
-        </div>
-      </section>
-
-      <section id="battleshipPanel" class="panel game-panel" hidden>
-        <div class="panel-head">
-          <div>
-            <span class="eyebrow">I</span>
-            <h2>Quantum battleship</h2>
-          </div>
-          <span class="gate-badge">1 ship qubit</span>
-        </div>
-
-        <div id="battleshipStatus" class="game-status">
-          Press Run shot to load the array, then fire at a candidate cell.
-        </div>
-
-        <div class="qttt-layout">
-          <div class="qttt-main">
-            <div id="battleshipBoard" class="battleship-board" role="grid" aria-label="Quantum battleship board"></div>
-            <div id="battleshipResult" class="result">Not started.</div>
-          </div>
-          <div class="qttt-side">
-            <div class="gate-lab-block">
-              <div class="gate-lab-label">Board mode</div>
-              <select id="battleshipMode">
-                <option value="quantum">Quantum ship — |+⟩ over two cells</option>
-                <option value="classical">Classical ship — hidden bit</option>
-              </select>
-              <p class="hint">
-                The two candidate cells are marked Q. This toy demonstrates collapse; a
-                single hidden classical bit has the same shot statistics.
-              </p>
-            </div>
-            <div class="gate-lab-block">
-              <div class="gate-lab-label">Ship qubit</div>
-              <div id="battleshipState" class="qubit-bars result">—</div>
-            </div>
-            <div class="gate-lab-block">
-              <div class="gate-lab-label">Shots</div>
-              <div id="battleshipShots" class="result">—</div>
-            </div>
-            <details class="model-card" open>
-              <summary>Model &amp; rules</summary>
-              <p>
-                <strong>Game.</strong> One ship occupies one of two candidate cells
-                (marked <code>Q</code>). Fire at a cell. A shot outside the pair is a
-                miss. A shot at a candidate cell measures the ship.
-              </p>
-              <p class="model-rule">
-                <strong>Quantum ship.</strong> The ship is one qubit in
-                <code>|+⟩ = (|0⟩ + |1⟩)/√2</code>, with <code>|0⟩</code> the first
-                candidate cell and <code>|1⟩</code> the second. A candidate-cell shot is
-                a projective measurement; a miss collapses the qubit to the other cell.
-              </p>
-              <p class="hint">
-                <strong>Classical twin.</strong> A hidden classical bit in one of the same
-                two cells gives the same shot statistics. This toy makes measurement
-                collapse visible; it is not a demonstration of quantum advantage.
-              </p>
-            </details>
-            <details>
-              <summary>Program</summary>
-              <pre id="battleshipProgramText" class="program-text"></pre>
-            </details>
-          </div>
-        </div>
-      </section>
-
       <section id="calculatorPanel" class="panel game-panel" hidden>
         <div class="panel-head">
           <div>
@@ -1000,6 +487,511 @@
                 density matrix of 12 qubits is not simulated. The 100×100 and 1000×1000
                 arrays can host many such patches or encoded logical qubits later.
               </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="smallPanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">D</span>
+            <h2>Exact density calculator (0–5)</h2>
+          </div>
+          <span class="gate-badge">Full Lindblad · 256×256</span>
+        </div>
+
+        <div id="smallStatus" class="game-status">
+          Enter A and B from 0 to 5. Addition is exact; subtraction uses 4-bit
+          two's complement and supports negative results.
+        </div>
+
+        <div class="qttt-layout">
+          <div class="qttt-main">
+            <div class="calculator-display">
+              <div id="smallExpr" class="calculator-expr">A + B</div>
+              <div id="smallResult" class="calculator-result">0</div>
+              <div class="calculator-bits">
+                8 logical qubits · 3-bit A/B · 4-bit result (low 3 B bits + carry)
+              </div>
+              <div id="smallHistogram" class="calculator-histogram">—</div>
+            </div>
+
+            <div class="calculator-inputs">
+              <label>
+                <span>A (0–5)</span>
+                <input id="smallA" type="number" min="0" max="5" step="1" value="0" />
+              </label>
+              <label>
+                <span>B (0–5)</span>
+                <input id="smallB" type="number" min="0" max="5" step="1" value="0" />
+              </label>
+              <label>
+                <span>Operation</span>
+                <select id="smallOp">
+                  <option value="+">+</option>
+                  <option value="-">−</option>
+                </select>
+              </label>
+              <label class="toggle">
+                <span>Lindblad noise</span>
+                <input id="smallNoise" type="checkbox" checked />
+              </label>
+            </div>
+
+            <details class="model-card" open>
+              <summary>Noise channels</summary>
+              <div class="field-grid">
+                <label>
+                  <span>T1 (µs)</span>
+                  <input id="smallT1" type="number" min="1" max="100000" step="100" value="10000" />
+                </label>
+                <label>
+                  <span>T2 (µs)</span>
+                  <input id="smallT2" type="number" min="1" max="50000" step="100" value="5000" />
+                </label>
+                <label>
+                  <span>Gate time (µs)</span>
+                  <input id="smallGateTime" type="number" min="0.01" max="5" step="0.01" value="0.2" />
+                </label>
+                <label>
+                  <span>Readout error</span>
+                  <input id="smallReadout" type="number" min="0" max="0.3" step="0.005" value="0.01" />
+                </label>
+              </div>
+            </details>
+
+            <div class="step-row calculator-actions">
+              <button id="smallCompute" class="run-button" type="button">Compute density</button>
+            </div>
+          </div>
+
+          <div class="qttt-side">
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Registers</div>
+              <pre id="smallRegisters" class="result gate-state">—</pre>
+            </div>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Resources</div>
+              <pre id="smallResource" class="result gate-state">—</pre>
+            </div>
+            <details class="model-card" open>
+              <summary>Model &amp; rules</summary>
+              <p>
+                <strong>Arithmetic.</strong> A and B are 3-bit registers (0–5); a
+                3-bit Cuccaro adder uses 8 logical qubits (A0–A2, B0–B2, C, H).
+                Toffoli gates are expanded into H/T/T†/CNOT.
+              </p>
+              <p class="model-rule">
+                <strong>Exact noise.</strong> The 8-qubit state is stored as a full
+                256×256 density matrix. Each primitive gate is followed by
+                amplitude-damping (T1) and dephasing (T2) channels; the 4-bit result
+                is read with bit-flip readout error. Subtraction inverts the final
+                carry bit so the 4-bit result is signed two's complement (-5…5).
+              </p>
+              <p class="hint">
+                No scaling approximation is used here: this is the full density
+                matrix for 8 qubits. A full surface-code-encoded 0–5 calculator
+                would need about 136 physical qubits and is not simulated.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="surfacePanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">E</span>
+            <h2>Surface-code patch</h2>
+          </div>
+          <span class="gate-badge">Code level · distance 3</span>
+        </div>
+
+        <div id="surfaceStatus" class="game-status">
+          A 3×3 data patch with 4 X checks and 4 Z checks. Click a data cell to
+          inject the selected Pauli error, then measure syndromes and decode.
+        </div>
+
+        <div class="qttt-layout">
+          <div class="qttt-main">
+            <div class="surface-layout">
+              <div>
+                <div class="gate-lab-label">Data qubits (X/Z errors)</div>
+                <div id="surfaceGrid" class="surface-grid" aria-label="3 by 3 data qubits"></div>
+              </div>
+              <div>
+                <div class="gate-lab-label">Stabilizer syndrome</div>
+                <pre id="surfaceSyndrome" class="result gate-state surface-syndrome">—</pre>
+              </div>
+            </div>
+
+            <div class="surface-controls">
+              <label>
+                <span>Injected Pauli</span>
+                <select id="surfacePauli">
+                  <option value="X">X (bit flip)</option>
+                  <option value="Z">Z (phase flip)</option>
+                </select>
+              </label>
+              <button id="surfaceLogicalX" class="tool-button" type="button">Logical X</button>
+              <button id="surfaceLogicalZ" class="tool-button" type="button">Logical Z</button>
+              <button id="surfaceMeasure" class="tool-button" type="button">Measure syndrome</button>
+              <button id="surfaceDecode" class="tool-button" type="button">Decode &amp; correct</button>
+              <button id="surfaceReset" class="tool-button" type="button">Reset |0_L⟩</button>
+            </div>
+
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Logical readout</div>
+              <pre id="surfaceReadout" class="result gate-state">—</pre>
+            </div>
+          </div>
+
+          <div class="qttt-side">
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Patch resources</div>
+              <pre id="surfaceResource" class="result gate-state">—</pre>
+            </div>
+            <details class="model-card" open>
+              <summary>Model &amp; rules</summary>
+              <p>
+                <strong>Code-level patch.</strong> Nine data qubits sit on a 3×3
+                grid. Four Z-type faces detect X errors and four X-type faces detect
+                Z errors; each face has one ancilla, for 17 physical qubits per
+                logical patch. Single X or Z errors are corrected by a minimum-weight
+                syndrome decoder.
+              </p>
+              <p class="model-rule">
+                <strong>Logical operators.</strong> Logical X is X on the top row;
+                logical Z is Z on the left column. A logical X/Z error has zero
+                syndrome and flips the corresponding logical readout, demonstrating
+                the code distance-3 boundary.
+              </p>
+              <p class="hint">
+                This is a stabilizer/decoder abstraction, not a 17-qubit physical
+                statevector. Eight logical patches would need 136 physical qubits;
+                the 100×100 and 1000×1000 arrays can host many patches, but the
+                full encoded 0–5 arithmetic is not simulated qubit-by-qubit.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="gatePanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">F</span>
+            <h2>Gate lab (Bell pair via CZ)</h2>
+          </div>
+          <span class="gate-badge">2 active qubits</span>
+        </div>
+
+        <div id="gateStatus" class="game-status">
+          MOT on. Press Run shot to load the array, then run the CZ/Bell circuit.
+        </div>
+
+        <div class="gate-lab-body">
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Circuit</div>
+            <div id="gateCircuit" class="gate-circuit"></div>
+            <p class="hint">
+              CNOT = H(q1) · CZ(q0,q1) · H(q1); final state (|00⟩ + |11⟩)/√2.
+            </p>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Active qubits</div>
+            <div class="gate-select-row">
+              <label>q0 <select id="gateControlSelect"></select></label>
+              <label>q1 <select id="gateTargetSelect"></select></label>
+            </div>
+            <p class="hint">
+              The active pair is highlighted on the array. Other target atoms stay in |0⟩.
+            </p>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">State / readout</div>
+            <pre id="gateState" class="result gate-state"></pre>
+          </div>
+
+          <details class="model-card" open>
+            <summary>Model &amp; rules</summary>
+            <p>
+              <strong>Circuit.</strong> <code>H(q0) → H(q1) → CZ(q0,q1) → H(q1)</code>
+              prepares <code>(|00⟩ + |11⟩)/√2</code>. Active q0/q1 are chosen from the
+              target array.
+            </p>
+            <p class="model-rule">
+              <strong>Physics.</strong> H is a two-level driven pulse; CZ is a
+              <code>π–2π–π</code> Rydberg blockade sequence on two atoms. Both are evolved
+              as 4×4 and 9×9 density matrices under the Lindblad master equation with
+              T1/T2 and Rydberg-decay jumps.
+            </p>
+            <p class="hint">
+              <strong>What to watch.</strong> The ideal Bell readout gives correlated
+              <code>00</code>/<code>11</code> counts. Turn pulse noise on/off to separate
+              coherent pulse errors from decoherence.
+            </p>
+          </details>
+
+          <details>
+            <summary>Pulse noise</summary>
+            <label class="toggle">
+              <input id="pulseEnabled" type="checkbox" checked />
+              <span>Enable pulse-level noise</span>
+            </label>
+            <div class="field-grid">
+              <label>
+                <span>Ω (MHz)</span>
+                <input id="pulseOmega" type="number" min="0.1" max="2" step="0.05" value="1" />
+              </label>
+              <label>
+                <span>H detuning (MHz)</span>
+                <input id="pulseDetuning" type="number" min="0" max="2" step="0.05" value="1" />
+              </label>
+              <label>
+                <span>H pulse (µs)</span>
+                <input id="pulseHDuration" type="number" min="0.05" max="1" step="0.01" value="0.35" />
+              </label>
+              <label>
+                <span>T1 (µs)</span>
+                <input id="pulseT1" type="number" min="1" max="100000" step="100" value="10000" />
+              </label>
+              <label>
+                <span>T2 (µs)</span>
+                <input id="pulseT2" type="number" min="1" max="50000" step="100" value="5000" />
+              </label>
+              <label>
+                <span>Blockade (MHz)</span>
+                <input id="pulseBlockade" type="number" min="1" max="1000" step="10" value="100" />
+              </label>
+              <label>
+                <span>Rydberg lifetime (µs)</span>
+                <input id="pulseRydbergLifetime" type="number" min="1" max="10000" step="100" value="1000" />
+              </label>
+            </div>
+            <div id="pulseFidelity" class="result"></div>
+            <p class="hint">
+              H pulse: Ω, detuning, duration. CZ: π–2π–π Rydberg blockade sequence. T1/T2 and
+              Rydberg decay are applied as trajectory noise.
+            </p>
+          </details>
+
+          <details>
+            <summary>Program</summary>
+            <pre id="gateProgramText" class="program-text"></pre>
+          </details>
+        </div>
+      </section>
+      <section id="chshPanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">G</span>
+            <h2>CHSH Bell duel</h2>
+          </div>
+          <span class="gate-badge">2 atoms · Bell pair</span>
+        </div>
+
+        <div id="chshStatus" class="game-status">
+          Press Run shot to load the array and run a batch of CHSH rounds.
+        </div>
+
+        <div class="gate-lab-body">
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Duel settings</div>
+            <div class="gate-select-row">
+              <label>Mode
+                <select id="chshMode">
+                  <option value="quantum">Quantum — Bell pair</option>
+                  <option value="classical">Classical — shared bit</option>
+                </select>
+              </label>
+            </div>
+            <label class="control-row">
+              <span>Rounds</span>
+              <input id="chshRounds" type="number" min="1" max="5000" step="1" value="1000" />
+              <output id="chshRoundsOut">1000</output>
+            </label>
+            <p class="hint">
+              Each quantum round uses an independent copy of the prepared Bell pair.
+              Classical strategy: both players answer a shared random bit (75% bound).
+            </p>
+            <div class="step-row">
+              <button id="chshStep" class="tool-button" type="button">Run 1 round</button>
+              <span class="hint">Reuses the Bell pair after a batch has been prepared.</span>
+            </div>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Scoreboard</div>
+            <pre id="chshScore" class="result gate-state"></pre>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Last round</div>
+            <div id="chshLast" class="round-card">—</div>
+          </div>
+
+          <details class="model-card" open>
+            <summary>Model &amp; rules</summary>
+            <p>
+              <strong>Game.</strong> A referee sends random bits <code>x,y</code>. Alice
+              and Bob each return one bit <code>a,b</code>; they win when
+              <code>a ⊕ b = x ∧ y</code>. No communication is allowed between them.
+            </p>
+            <p class="model-rule">
+              <strong>Quantum strategy.</strong> A Bell pair
+              <code>(|00⟩ + |11⟩)/√2</code> is prepared with H/CZ. Alice measures
+              <code>Z</code> for <code>x=0</code> and <code>X</code> for
+              <code>x=1</code>; Bob measures <code>(X+Z)/√2</code> or
+              <code>(X−Z)/√2</code>. The observed rate approaches
+              <code>cos²(π/8) ≈ 85.4%</code>.
+            </p>
+            <p class="hint">
+              <strong>Classical twin.</strong> Shared randomness gives at most
+              <code>75%</code>; here both players answer the shared bit. The gap is a
+              Bell inequality violation. Each simulated round uses an independent copy of
+              the prepared Bell density matrix, not a fresh pulse experiment.
+            </p>
+          </details>
+
+          <details>
+            <summary>Program</summary>
+            <pre id="chshProgramText" class="program-text"></pre>
+          </details>
+        </div>
+      </section>
+      <section id="bb84Panel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">H</span>
+            <h2>BB84 quantum detective</h2>
+          </div>
+          <span class="gate-badge">1 atom · sifted key</span>
+        </div>
+
+        <div id="bb84Status" class="game-status">
+          Press Run shot to send a batch of BB84 rounds and check for an eavesdropper.
+        </div>
+
+        <div class="gate-lab-body">
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Protocol</div>
+            <label class="control-row">
+              <span>Rounds</span>
+              <input id="bb84Rounds" type="number" min="1" max="10000" step="1" value="1000" />
+              <output id="bb84RoundsOut">1000</output>
+            </label>
+            <label class="toggle">
+              <input id="bb84Eve" type="checkbox" checked />
+              <span>Eve intercepts and resends</span>
+            </label>
+            <p class="hint">
+              Alice sends a random bit in a random basis. Bob measures in a random
+              basis; only matching-basis rounds enter the sifted key.
+            </p>
+            <div class="step-row">
+              <button id="bb84Step" class="tool-button" type="button">Run 1 round</button>
+              <span class="hint">Adds one more round after a batch has been sent.</span>
+            </div>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Comparison</div>
+            <pre id="bb84Score" class="result gate-state"></pre>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Last round</div>
+            <div id="bb84Last" class="round-card">—</div>
+          </div>
+
+          <details class="model-card" open>
+            <summary>Model &amp; rules</summary>
+            <p>
+              <strong>Protocol.</strong> Alice chooses a random bit and basis
+              (<code>Z</code> or <code>X</code>), prepares <code>|0⟩/|1⟩</code> or
+              <code>|+⟩/|−⟩</code>, and sends the qubit. Bob chooses a random basis and
+              measures. Rounds with matching bases form the sifted key.
+            </p>
+            <p class="model-rule">
+              <strong>Eve.</strong> Intercept-resend: Eve measures in a random basis and
+              resends the collapsed state. Eve's wrong-basis rounds disturb the sifted
+              key, producing about <code>25%</code> errors; the panel flags detection above
+              <code>11%</code>.
+            </p>
+            <p class="hint">
+              <strong>Classical twin.</strong> A classical bit can be copied without
+              disturbance: Eve can learn it and Bob still sees zero errors. This BB84
+              model is an ideal single-qubit protocol, not a pulse-level device run.
+            </p>
+          </details>
+
+          <details>
+            <summary>Program</summary>
+            <pre id="bb84ProgramText" class="program-text"></pre>
+          </details>
+        </div>
+      </section>
+      <section id="battleshipPanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">I</span>
+            <h2>Quantum battleship</h2>
+          </div>
+          <span class="gate-badge">1 ship qubit</span>
+        </div>
+
+        <div id="battleshipStatus" class="game-status">
+          Press Run shot to load the array, then fire at a candidate cell.
+        </div>
+
+        <div class="qttt-layout">
+          <div class="qttt-main">
+            <div id="battleshipBoard" class="battleship-board" role="grid" aria-label="Quantum battleship board"></div>
+            <div id="battleshipResult" class="result">Not started.</div>
+          </div>
+          <div class="qttt-side">
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Board mode</div>
+              <select id="battleshipMode">
+                <option value="quantum">Quantum ship — |+⟩ over two cells</option>
+                <option value="classical">Classical ship — hidden bit</option>
+              </select>
+              <p class="hint">
+                The two candidate cells are marked Q. This toy demonstrates collapse; a
+                single hidden classical bit has the same shot statistics.
+              </p>
+            </div>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Ship qubit</div>
+              <div id="battleshipState" class="qubit-bars result">—</div>
+            </div>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Shots</div>
+              <div id="battleshipShots" class="result">—</div>
+            </div>
+            <details class="model-card" open>
+              <summary>Model &amp; rules</summary>
+              <p>
+                <strong>Game.</strong> One ship occupies one of two candidate cells
+                (marked <code>Q</code>). Fire at a cell. A shot outside the pair is a
+                miss. A shot at a candidate cell measures the ship.
+              </p>
+              <p class="model-rule">
+                <strong>Quantum ship.</strong> The ship is one qubit in
+                <code>|+⟩ = (|0⟩ + |1⟩)/√2</code>, with <code>|0⟩</code> the first
+                candidate cell and <code>|1⟩</code> the second. A candidate-cell shot is
+                a projective measurement; a miss collapses the qubit to the other cell.
+              </p>
+              <p class="hint">
+                <strong>Classical twin.</strong> A hidden classical bit in one of the same
+                two cells gives the same shot statistics. This toy makes measurement
+                collapse visible; it is not a demonstration of quantum advantage.
+              </p>
+            </details>
+            <details>
+              <summary>Program</summary>
+              <pre id="battleshipProgramText" class="program-text"></pre>
             </details>
           </div>
         </div>
