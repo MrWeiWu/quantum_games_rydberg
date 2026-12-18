@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neutral-Atom Game Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Neutral-Atom Game Lab</h1>
+          <p>Quantum games on a neutral-atom array</p>
+        </div>
+      </div>
+      <label class="experiment-picker">
+        <span>Experiment</span>
+        <select id="experimentSelect">
+          <option value="walk">A · Quantum walk</option>
+          <option value="b">B · Quantum tic-tac-toe</option>
+          <option value="calculator">C · Atom calculator (0–10)</option>
+          <option value="density">D · Exact density calculator (0–5)</option>
+          <option value="surface">E · Surface-code patch</option>
+          <option value="gate">F · Gate lab (Bell pair via CZ)</option>
+          <option value="chsh">G · CHSH Bell duel</option>
+          <option value="bb84">H · BB84 quantum detective</option>
+          <option value="battleship">I · Quantum battleship</option>
+        </select>
+      </label>
+      <div class="topbar-meta">
+        <span>Shot <strong id="shotCount">0</strong></span>
+        <span id="stagePill" class="stage-pill">MOT on</span>
+      </div>
+      <button id="runButton" class="run-button" type="button">Run shot</button>
+    </header>
+
+    <main class="workspace">
+      <section class="panel camera-panel">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Lab camera</span>
+            <h2 id="cameraTitle">MOT camera</h2>
+          </div>
+          <div class="toggles">
+            <label class="toggle">
+              <input id="stateToggle" type="checkbox" checked />
+              <span>State</span>
+            </label>
+            <label class="toggle">
+              <input id="overlayToggle" type="checkbox" checked />
+              <span>Grid</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="camera-frame">
+          <canvas id="cameraCanvas" aria-label="Simulated laboratory camera image"></canvas>
+          <div class="camera-hud">
+            <span id="cameraHudStage">MOT on</span>
+            <span id="cameraHudClock">t = —</span>
+          </div>
+        </div>
+
+        <div class="camera-footer">
+          <div class="progress-row">
+            <span id="cameraStatus">MOT on — bright cloud; ODT array off.</span>
+            <span id="cameraProgressText"></span>
+          </div>
+          <div class="progress" aria-hidden="true">
+            <div id="cameraProgress" class="progress-bar"></div>
+          </div>
+          <div class="camera-legend">
+            Raw fluorescence · State overlay: magenta = Rydberg / amplitude, amber = local
+            gate beam
+          </div>
+        </div>
+      </section>
+
+      <section id="smallPanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">D</span>
+            <h2>Exact density calculator (0–5)</h2>
+          </div>
+          <span class="gate-badge">Full Lindblad · 256×256</span>
+        </div>
+
+        <div id="smallStatus" class="game-status">
+          Enter A and B from 0 to 5. Addition is exact; subtraction uses 4-bit
+          two's complement and supports negative results.
+        </div>
+
+        <div class="qttt-layout">
+          <div class="qttt-main">
+            <div class="calculator-display">
+              <div id="smallExpr" class="calculator-expr">A + B</div>
+              <div id="smallResult" class="calculator-result">0</div>
+              <div class="calculator-bits">
+                8 logical qubits · 3-bit A/B · 4-bit result (low 3 B bits + carry)
+              </div>
+              <div id="smallHistogram" class="calculator-histogram">—</div>
+            </div>
+
+            <div class="calculator-inputs">
+              <label>
+                <span>A (0–5)</span>
+                <input id="smallA" type="number" min="0" max="5" step="1" value="0" />
+              </label>
+              <label>
+                <span>B (0–5)</span>
+                <input id="smallB" type="number" min="0" max="5" step="1" value="0" />
+              </label>
+              <label>
+                <span>Operation</span>
+                <select id="smallOp">
+                  <option value="+">+</option>
+                  <option value="-">−</option>
+                </select>
+              </label>
+              <label class="toggle">
+                <span>Lindblad noise</span>
+                <input id="smallNoise" type="checkbox" checked />
+              </label>
+            </div>
+
+            <details class="model-card" open>
+              <summary>Noise channels</summary>
+              <div class="field-grid">
+                <label>
+                  <span>T1 (µs)</span>
+                  <input id="smallT1" type="number" min="1" max="100000" step="100" value="10000" />
+                </label>
+                <label>
+                  <span>T2 (µs)</span>
+                  <input id="smallT2" type="number" min="1" max="50000" step="100" value="5000" />
+                </label>
+                <label>
+                  <span>Gate time (µs)</span>
+                  <input id="smallGateTime" type="number" min="0.01" max="5" step="0.01" value="0.2" />
+                </label>
+                <label>
+                  <span>Readout error</span>
+                  <input id="smallReadout" type="number" min="0" max="0.3" step="0.005" value="0.01" />
+                </label>
+              </div>
+            </details>
+
+            <div class="step-row calculator-actions">
+              <button id="smallCompute" class="run-button" type="button">Compute density</button>
+            </div>
+          </div>
+
+          <div class="qttt-side">
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Registers</div>
+              <pre id="smallRegisters" class="result gate-state">—</pre>
+            </div>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Resources</div>
+              <pre id="smallResource" class="result gate-state">—</pre>
+            </div>
+            <details class="model-card" open>
+              <summary>Model &amp; rules</summary>
+              <p>
+                <strong>Arithmetic.</strong> A and B are 3-bit registers (0–5); a
+                3-bit Cuccaro adder uses 8 logical qubits (A0–A2, B0–B2, C, H).
+                Toffoli gates are expanded into H/T/T†/CNOT.
+              </p>
+              <p class="model-rule">
+                <strong>Exact noise.</strong> The 8-qubit state is stored as a full
+                256×256 density matrix. Each primitive gate is followed by
+                amplitude-damping (T1) and dephasing (T2) channels; the 4-bit result
+                is read with bit-flip readout error. Subtraction inverts the final
+                carry bit so the 4-bit result is signed two's complement (-5…5).
+              </p>
+              <p class="hint">
+                No scaling approximation is used here: this is the full density
+                matrix for 8 qubits. A full surface-code-encoded 0–5 calculator
+                would need about 136 physical qubits and is not simulated.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="surfacePanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">E</span>
+            <h2>Surface-code patch</h2>
+          </div>
+          <span class="gate-badge">Code level · distance 3</span>
+        </div>
+
+        <div id="surfaceStatus" class="game-status">
+          A 3×3 data patch with 4 X checks and 4 Z checks. Click a data cell to
+          inject the selected Pauli error, then measure syndromes and decode.
+        </div>
+
+        <div class="qttt-layout">
+          <div class="qttt-main">
+            <div class="surface-layout">
+              <div>
+                <div class="gate-lab-label">Data qubits (X/Z errors)</div>
+                <div id="surfaceGrid" class="surface-grid" aria-label="3 by 3 data qubits"></div>
+              </div>
+              <div>
+                <div class="gate-lab-label">Stabilizer syndrome</div>
+                <pre id="surfaceSyndrome" class="result gate-state surface-syndrome">—</pre>
+              </div>
+            </div>
+
+            <div class="surface-controls">
+              <label>
+                <span>Injected Pauli</span>
+                <select id="surfacePauli">
+                  <option value="X">X (bit flip)</option>
+                  <option value="Z">Z (phase flip)</option>
+                </select>
+              </label>
+              <button id="surfaceLogicalX" class="tool-button" type="button">Logical X</button>
+              <button id="surfaceLogicalZ" class="tool-button" type="button">Logical Z</button>
+              <button id="surfaceMeasure" class="tool-button" type="button">Measure syndrome</button>
+              <button id="surfaceDecode" class="tool-button" type="button">Decode &amp; correct</button>
+              <button id="surfaceReset" class="tool-button" type="button">Reset |0_L⟩</button>
+            </div>
+
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Logical readout</div>
+              <pre id="surfaceReadout" class="result gate-state">—</pre>
+            </div>
+          </div>
+
+          <div class="qttt-side">
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Patch resources</div>
+              <pre id="surfaceResource" class="result gate-state">—</pre>
+            </div>
+            <details class="model-card" open>
+              <summary>Model &amp; rules</summary>
+              <p>
+                <strong>Code-level patch.</strong> Nine data qubits sit on a 3×3
+                grid. Four Z-type faces detect X errors and four X-type faces detect
+                Z errors; each face has one ancilla, for 17 physical qubits per
+                logical patch. Single X or Z errors are corrected by a minimum-weight
+                syndrome decoder.
+              </p>
+              <p class="model-rule">
+                <strong>Logical operators.</strong> Logical X is X on the top row;
+                logical Z is Z on the left column. A logical X/Z error has zero
+                syndrome and flips the corresponding logical readout, demonstrating
+                the code distance-3 boundary.
+              </p>
+              <p class="hint">
+                This is a stabilizer/decoder abstraction, not a 17-qubit physical
+                statevector. Eight logical patches would need 136 physical qubits;
+                the 100×100 and 1000×1000 arrays can host many patches, but the
+                full encoded 0–5 arithmetic is not simulated qubit-by-qubit.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="aPanel" class="panel game-panel">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">A</span>
+            <h2>Quantum walk</h2>
+          </div>
+          <div class="mode-tabs" role="tablist" aria-label="Interface mode">
+            <button id="playerTab" class="mode-tab active" type="button" data-mode="player">
+              Player
+            </button>
+            <button id="programTab" class="mode-tab" type="button" data-mode="program">
+              Program
+            </button>
+          </div>
+        </div>
+
+        <div id="gameStatus" class="game-status">
+          MOT on. Choose a goal cell, then press Run shot.
+        </div>
+
+        <div class="board-wrap">
+          <div id="gameBoard" class="board" role="grid" aria-label="Target array"></div>
+        </div>
+        <div class="twin-bar">
+          <label class="toggle">
+            <input id="walkTwinToggle" type="checkbox" />
+            <span>Classical random-walk twin</span>
+          </label>
+          <span id="walkCompare" class="result"></span>
+        </div>
+        <div id="walkTwinSection" class="twin-section" hidden>
+          <div class="gate-lab-label">Classical random walk</div>
+          <div id="classicalBoard" class="board twin-board" role="grid" aria-label="Classical random-walk twin"></div>
+        </div>
+
+        <div id="playerControls" class="controls">
+          <label class="control-row">
+            <span>Evolution time</span>
+            <input id="playerT" type="range" min="0" max="10" step="0.1" value="3" />
+            <output id="playerTOut">3.0 µs</output>
+          </label>
+          <p class="hint">
+            Click a cell to choose the goal. Player mode hides the probability distribution.
+          </p>
+          <div id="playerResult" class="result">Wins 0 / Shots 0</div>
+        </div>
+
+        <div id="programControls" class="controls" hidden>
+          <details open>
+            <summary>Experiment</summary>
+            <div class="field-grid">
+              <label>
+                <span>Source rows</span>
+                <input id="sourceRowsInput" type="number" min="4" max="8" step="1" value="8" />
+              </label>
+              <label>
+                <span>Source cols</span>
+                <input id="sourceColsInput" type="number" min="4" max="8" step="1" value="8" />
+              </label>
+              <label>
+                <span>Target rows</span>
+                <input id="targetRowsInput" type="number" min="2" max="4" step="1" value="4" />
+              </label>
+              <label>
+                <span>Target cols</span>
+                <input id="targetColsInput" type="number" min="2" max="4" step="1" value="4" />
+              </label>
+            </div>
+            <label class="control-row">
+              <span>Loading probability (per site)</span>
+              <input id="loadProbability" type="range" min="0.1" max="0.9" step="0.05" value="0.5" />
+              <output id="loadProbabilityOut">50%</output>
+            </label>
+            <label class="control-row">
+              <span>ODT loading time</span>
+              <input id="loadWaitMs" type="range" min="0" max="1000" step="10" value="200" />
+              <output id="loadWaitOut">200 ms</output>
+            </label>
+            <p class="hint">
+              Each source site is sampled independently. Every shot draws a fresh seed;
+              rearrangement then moves one atom at a time.
+            </p>
+          </details>
+
+          <details>
+            <summary>Yield</summary>
+            <label class="control-row">
+              <span>Rearrangement loss</span>
+              <input id="moveLoss" type="range" min="0" max="0.1" step="0.005" value="0.01" />
+              <output id="moveLossOut">1.0%/move</output>
+            </label>
+            <label class="control-row">
+              <span>Readout error</span>
+              <input id="readoutError" type="range" min="0" max="0.1" step="0.005" value="0.01" />
+              <output id="readoutErrorOut">1.0%</output>
+            </label>
+          </details>
+
+          <details open>
+            <summary>Walk</summary>
+            <label class="control-row">
+              <span>Evolution time</span>
+              <input id="walkT" type="range" min="0" max="10" step="0.1" value="3" />
+              <output id="walkTOut">3.0 µs</output>
+            </label>
+            <label class="control-row">
+              <span>Hopping J</span>
+              <input id="walkJ" type="range" min="0.1" max="3" step="0.1" value="1" />
+              <output id="walkJOut">1.0 MHz</output>
+            </label>
+            <label class="control-row">
+              <span>Walk dephasing T2</span>
+              <input id="walkT2" type="range" min="1" max="500" step="1" value="100" />
+              <output id="walkT2Out">100 µs</output>
+            </label>
+            <label class="control-row">
+              <span>Site T2 spread</span>
+              <input id="walkT2Spread" type="range" min="0" max="0.8" step="0.05" value="0.25" />
+              <output id="walkT2SpreadOut">25%</output>
+            </label>
+            <div class="tool-row">
+              <span>Click cell to set</span>
+              <button class="tool-button active" type="button" data-tool="start">Start</button>
+              <button class="tool-button" type="button" data-tool="goal">Goal</button>
+              <button class="tool-button" type="button" data-tool="wall">Wall</button>
+            </div>
+          </details>
+
+          <details>
+            <summary>Program</summary>
+            <pre id="programText" class="program-text"></pre>
+          </details>
+        </div>
+
+        <details class="model-card" open>
+          <summary>Model &amp; rules</summary>
+          <p>
+            <strong>How to play.</strong> Pick a start, goal, optional wall cells, and
+            evolution time <code>T</code>. A single Rydberg excitation walks on the target
+            array; you win when the measured site is the goal.
+          </p>
+          <p class="model-rule">
+            <strong>Physics.</strong> The 16×16 density matrix evolves under
+            <code>dρ/dt = -i[H,ρ] + Σᵢ γᵢ(PᵢρPᵢ − ½{Pᵢ,ρ})</code>, with
+            <code>H = J Σ⟨ij⟩(|i⟩⟨j| + h.c.) + Σ_walls Δ|i⟩⟨i|</code> and site dephasing
+            rates <code>γᵢ = 1/T2ᵢ</code>. Wall cells are high-detuning scatterers.
+          </p>
+          <p class="hint">
+            <strong>What to watch.</strong> The quantum walker shows interference and
+            ballistic spreading; the classical twin solves a continuous-time random walk
+            <code>dp/dt = Lp</code> on the same graph. Goal probability is
+            <code>P(goal)</code> for each model. Readout error can make the detected goal
+            differ from the true one.
+          </p>
+        </details>
+      </section>
+
+      <section id="gatePanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">F</span>
+            <h2>Gate lab (Bell pair via CZ)</h2>
+          </div>
+          <span class="gate-badge">2 active qubits</span>
+        </div>
+
+        <div id="gateStatus" class="game-status">
+          MOT on. Press Run shot to load the array, then run the CZ/Bell circuit.
+        </div>
+
+        <div class="gate-lab-body">
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Circuit</div>
+            <div id="gateCircuit" class="gate-circuit"></div>
+            <p class="hint">
+              CNOT = H(q1) · CZ(q0,q1) · H(q1); final state (|00⟩ + |11⟩)/√2.
+            </p>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Active qubits</div>
+            <div class="gate-select-row">
+              <label>q0 <select id="gateControlSelect"></select></label>
+              <label>q1 <select id="gateTargetSelect"></select></label>
+            </div>
+            <p class="hint">
+              The active pair is highlighted on the array. Other target atoms stay in |0⟩.
+            </p>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">State / readout</div>
+            <pre id="gateState" class="result gate-state"></pre>
+          </div>
+
+          <details class="model-card" open>
+            <summary>Model &amp; rules</summary>
+            <p>
+              <strong>Circuit.</strong> <code>H(q0) → H(q1) → CZ(q0,q1) → H(q1)</code>
+              prepares <code>(|00⟩ + |11⟩)/√2</code>. Active q0/q1 are chosen from the
+              target array.
+            </p>
+            <p class="model-rule">
+              <strong>Physics.</strong> H is a two-level driven pulse; CZ is a
+              <code>π–2π–π</code> Rydberg blockade sequence on two atoms. Both are evolved
+              as 4×4 and 9×9 density matrices under the Lindblad master equation with
+              T1/T2 and Rydberg-decay jumps.
+            </p>
+            <p class="hint">
+              <strong>What to watch.</strong> The ideal Bell readout gives correlated
+              <code>00</code>/<code>11</code> counts. Turn pulse noise on/off to separate
+              coherent pulse errors from decoherence.
+            </p>
+          </details>
+
+          <details>
+            <summary>Pulse noise</summary>
+            <label class="toggle">
+              <input id="pulseEnabled" type="checkbox" checked />
+              <span>Enable pulse-level noise</span>
+            </label>
+            <div class="field-grid">
+              <label>
+                <span>Ω (MHz)</span>
+                <input id="pulseOmega" type="number" min="0.1" max="2" step="0.05" value="1" />
+              </label>
+              <label>
+                <span>H detuning (MHz)</span>
+                <input id="pulseDetuning" type="number" min="0" max="2" step="0.05" value="1" />
+              </label>
+              <label>
+                <span>H pulse (µs)</span>
+                <input id="pulseHDuration" type="number" min="0.05" max="1" step="0.01" value="0.35" />
+              </label>
+              <label>
+                <span>T1 (µs)</span>
+                <input id="pulseT1" type="number" min="1" max="100000" step="100" value="10000" />
+              </label>
+              <label>
+                <span>T2 (µs)</span>
+                <input id="pulseT2" type="number" min="1" max="50000" step="100" value="5000" />
+              </label>
+              <label>
+                <span>Blockade (MHz)</span>
+                <input id="pulseBlockade" type="number" min="1" max="1000" step="10" value="100" />
+              </label>
+              <label>
+                <span>Rydberg lifetime (µs)</span>
+                <input id="pulseRydbergLifetime" type="number" min="1" max="10000" step="100" value="1000" />
+              </label>
+            </div>
+            <div id="pulseFidelity" class="result"></div>
+            <p class="hint">
+              H pulse: Ω, detuning, duration. CZ: π–2π–π Rydberg blockade sequence. T1/T2 and
+              Rydberg decay are applied as trajectory noise.
+            </p>
+          </details>
+
+          <details>
+            <summary>Program</summary>
+            <pre id="gateProgramText" class="program-text"></pre>
+          </details>
+        </div>
+      </section>
+
+      <section id="bPanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">B</span>
+            <h2>Quantum tic-tac-toe</h2>
+          </div>
+          <span id="bBadge" class="gate-badge">3×3 · per-move qubits</span>
+        </div>
+
+        <div id="bStatus" class="game-status">
+          Press Start game to load the array; then play QTTT.
+        </div>
+
+        <div class="qttt-layout">
+          <div class="qttt-main">
+            <div id="bBoard" class="qttt-board" role="grid" aria-label="Quantum tic-tac-toe board"></div>
+            <div id="bCollapseChoice" class="collapse-choice" hidden>
+              <div id="bCollapseTitle" class="gate-lab-label">Choose collapse outcome</div>
+              <div class="collapse-options">
+                <button id="bChoice0" class="collapse-option" type="button"></button>
+                <button id="bChoice1" class="collapse-option" type="button"></button>
+              </div>
+            </div>
+            <div id="bResult" class="result">Game not started.</div>
+          </div>
+
+          <div class="qttt-side">
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">A state preparation</div>
+              <select id="calculatorPrep">
+                <option value="h">0–7 — three H gates</option>
+                <option value="deterministic10">0–10 — deterministic UCRy tree</option>
+                <option value="postselected10">0–10 — postselected ancilla comparator</option>
+              </select>
+              <p class="hint">
+                Quantum mode only. Deterministic 0–10 uses four uniformly controlled
+                Ry rotations and keeps A4 at 0.
+              </p>
+            </div>
+            <details class="model-card" open>
+              <summary>Lindblad trajectories</summary>
+              <label class="toggle">
+                <input id="calculatorNoise" type="checkbox" />
+                <span>Enable gate-level Lindblad noise</span>
+              </label>
+              <div class="field-grid">
+                <label>
+                  <span>Shots</span>
+                  <input id="calculatorShots" type="number" min="1" max="256" step="1" value="32" />
+                </label>
+                <label>
+                  <span>T1 (µs)</span>
+                  <input id="calculatorT1" type="number" min="1" max="100000" step="100" value="10000" />
+                </label>
+                <label>
+                  <span>T2 (µs)</span>
+                  <input id="calculatorT2" type="number" min="1" max="50000" step="100" value="5000" />
+                </label>
+                <label>
+                  <span>Gate time (µs)</span>
+                  <input id="calculatorGateTime" type="number" min="0.01" max="5" step="0.01" value="0.2" />
+                </label>
+                <label>
+                  <span>Readout error</span>
+                  <input id="calculatorReadout" type="number" min="0" max="0.3" step="0.005" value="0.01" />
+                </label>
+              </div>
+              <p class="hint">
+                Each primitive gate is followed by amplitude damping (T1), dephasing
+                (T2) and final readout bit flips. Postselected state preparation is
+                treated as ideal before the noisy arithmetic run.
+              </p>
+            </details>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Board mode</div>
+              <select id="bMode">
+                <option value="quantum">Quantum QTTT</option>
+                <option value="classical">Classical TTT twin</option>
+              </select>
+              <p class="hint">
+                Classical TTT uses one classical mark per turn; QTTT uses a move qubit
+                over two squares.
+              </p>
+            </div>
+            <details class="model-card" open>
+              <summary>Model &amp; rules</summary>
+              <p>
+                <strong>QTTT.</strong> A move marks two non-classical squares with linked
+                spooky marks. A cycle in the unresolved-move graph triggers a collapse of
+                that component; the two consistent assignments are the allowed outcomes.
+              </p>
+              <p class="model-rule">
+                <strong>Qubits.</strong> Each move is one localized <code>H</code> pulse on
+                a fresh register, giving <code>(|0⟩ + |1⟩)/√2</code>; the two basis states
+                are the two chosen squares. In original mode the next player picks one of
+                the two consistent outcomes; in Born mode the component is measured with
+                ancilla parity checks.
+              </p>
+              <p class="hint">
+                <strong>Compare.</strong> <code>Classical TTT twin</code> uses one
+                classical mark per turn and the same 3×3 board. QTTT is a different game,
+                not a strategy advantage. <code>Born</code> mode replaces the player choice
+                with postselected ancilla parity checks using CNOT/CZ.
+              </p>
+            </details>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Turn</div>
+              <div id="bTurn" class="result">—</div>
+            </div>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Moves</div>
+              <div id="bMoves" class="result">—</div>
+            </div>
+            <div class="gate-lab-block b-quantum-only">
+              <div class="gate-lab-label">Physical mapping</div>
+              <p class="hint">
+                q0–q8 are physical move registers; the 3×3 board squares are logical
+                cells. The other seven target atoms are ancillas.
+              </p>
+            </div>
+            <div class="gate-lab-block b-quantum-only">
+              <div class="gate-lab-label">Collapse rule</div>
+              <select id="bCollapseMode">
+                <option value="choice">Original QTTT — next player chooses</option>
+                <option value="born">Born — postselected physical measurement</option>
+              </select>
+              <p class="hint">
+                Born mode measures the component qubits and retries until the outcome is one
+                of the two consistent assignments.
+              </p>
+            </div>
+            <details class="b-quantum-only">
+              <summary>Pulse noise</summary>
+              <label class="toggle">
+                <input id="bPulseEnabled" type="checkbox" checked />
+                <span>Enable pulse-level noise</span>
+              </label>
+              <div id="bPulseFidelity" class="result"></div>
+              <p class="hint">
+                H pulses use the same pulse model; detailed parameters are in Gate lab.
+              </p>
+            </details>
+            <details>
+              <summary>Program</summary>
+              <pre id="bProgramText" class="program-text"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="chshPanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">G</span>
+            <h2>CHSH Bell duel</h2>
+          </div>
+          <span class="gate-badge">2 atoms · Bell pair</span>
+        </div>
+
+        <div id="chshStatus" class="game-status">
+          Press Run shot to load the array and run a batch of CHSH rounds.
+        </div>
+
+        <div class="gate-lab-body">
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Duel settings</div>
+            <div class="gate-select-row">
+              <label>Mode
+                <select id="chshMode">
+                  <option value="quantum">Quantum — Bell pair</option>
+                  <option value="classical">Classical — shared bit</option>
+                </select>
+              </label>
+            </div>
+            <label class="control-row">
+              <span>Rounds</span>
+              <input id="chshRounds" type="number" min="1" max="5000" step="1" value="1000" />
+              <output id="chshRoundsOut">1000</output>
+            </label>
+            <p class="hint">
+              Each quantum round uses an independent copy of the prepared Bell pair.
+              Classical strategy: both players answer a shared random bit (75% bound).
+            </p>
+            <div class="step-row">
+              <button id="chshStep" class="tool-button" type="button">Run 1 round</button>
+              <span class="hint">Reuses the Bell pair after a batch has been prepared.</span>
+            </div>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Scoreboard</div>
+            <pre id="chshScore" class="result gate-state"></pre>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Last round</div>
+            <div id="chshLast" class="round-card">—</div>
+          </div>
+
+          <details class="model-card" open>
+            <summary>Model &amp; rules</summary>
+            <p>
+              <strong>Game.</strong> A referee sends random bits <code>x,y</code>. Alice
+              and Bob each return one bit <code>a,b</code>; they win when
+              <code>a ⊕ b = x ∧ y</code>. No communication is allowed between them.
+            </p>
+            <p class="model-rule">
+              <strong>Quantum strategy.</strong> A Bell pair
+              <code>(|00⟩ + |11⟩)/√2</code> is prepared with H/CZ. Alice measures
+              <code>Z</code> for <code>x=0</code> and <code>X</code> for
+              <code>x=1</code>; Bob measures <code>(X+Z)/√2</code> or
+              <code>(X−Z)/√2</code>. The observed rate approaches
+              <code>cos²(π/8) ≈ 85.4%</code>.
+            </p>
+            <p class="hint">
+              <strong>Classical twin.</strong> Shared randomness gives at most
+              <code>75%</code>; here both players answer the shared bit. The gap is a
+              Bell inequality violation. Each simulated round uses an independent copy of
+              the prepared Bell density matrix, not a fresh pulse experiment.
+            </p>
+          </details>
+
+          <details>
+            <summary>Program</summary>
+            <pre id="chshProgramText" class="program-text"></pre>
+          </details>
+        </div>
+      </section>
+
+      <section id="bb84Panel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">H</span>
+            <h2>BB84 quantum detective</h2>
+          </div>
+          <span class="gate-badge">1 atom · sifted key</span>
+        </div>
+
+        <div id="bb84Status" class="game-status">
+          Press Run shot to send a batch of BB84 rounds and check for an eavesdropper.
+        </div>
+
+        <div class="gate-lab-body">
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Protocol</div>
+            <label class="control-row">
+              <span>Rounds</span>
+              <input id="bb84Rounds" type="number" min="1" max="10000" step="1" value="1000" />
+              <output id="bb84RoundsOut">1000</output>
+            </label>
+            <label class="toggle">
+              <input id="bb84Eve" type="checkbox" checked />
+              <span>Eve intercepts and resends</span>
+            </label>
+            <p class="hint">
+              Alice sends a random bit in a random basis. Bob measures in a random
+              basis; only matching-basis rounds enter the sifted key.
+            </p>
+            <div class="step-row">
+              <button id="bb84Step" class="tool-button" type="button">Run 1 round</button>
+              <span class="hint">Adds one more round after a batch has been sent.</span>
+            </div>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Comparison</div>
+            <pre id="bb84Score" class="result gate-state"></pre>
+          </div>
+
+          <div class="gate-lab-block">
+            <div class="gate-lab-label">Last round</div>
+            <div id="bb84Last" class="round-card">—</div>
+          </div>
+
+          <details class="model-card" open>
+            <summary>Model &amp; rules</summary>
+            <p>
+              <strong>Protocol.</strong> Alice chooses a random bit and basis
+              (<code>Z</code> or <code>X</code>), prepares <code>|0⟩/|1⟩</code> or
+              <code>|+⟩/|−⟩</code>, and sends the qubit. Bob chooses a random basis and
+              measures. Rounds with matching bases form the sifted key.
+            </p>
+            <p class="model-rule">
+              <strong>Eve.</strong> Intercept-resend: Eve measures in a random basis and
+              resends the collapsed state. Eve's wrong-basis rounds disturb the sifted
+              key, producing about <code>25%</code> errors; the panel flags detection above
+              <code>11%</code>.
+            </p>
+            <p class="hint">
+              <strong>Classical twin.</strong> A classical bit can be copied without
+              disturbance: Eve can learn it and Bob still sees zero errors. This BB84
+              model is an ideal single-qubit protocol, not a pulse-level device run.
+            </p>
+          </details>
+
+          <details>
+            <summary>Program</summary>
+            <pre id="bb84ProgramText" class="program-text"></pre>
+          </details>
+        </div>
+      </section>
+
+      <section id="battleshipPanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">I</span>
+            <h2>Quantum battleship</h2>
+          </div>
+          <span class="gate-badge">1 ship qubit</span>
+        </div>
+
+        <div id="battleshipStatus" class="game-status">
+          Press Run shot to load the array, then fire at a candidate cell.
+        </div>
+
+        <div class="qttt-layout">
+          <div class="qttt-main">
+            <div id="battleshipBoard" class="battleship-board" role="grid" aria-label="Quantum battleship board"></div>
+            <div id="battleshipResult" class="result">Not started.</div>
+          </div>
+          <div class="qttt-side">
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Board mode</div>
+              <select id="battleshipMode">
+                <option value="quantum">Quantum ship — |+⟩ over two cells</option>
+                <option value="classical">Classical ship — hidden bit</option>
+              </select>
+              <p class="hint">
+                The two candidate cells are marked Q. This toy demonstrates collapse; a
+                single hidden classical bit has the same shot statistics.
+              </p>
+            </div>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Ship qubit</div>
+              <div id="battleshipState" class="qubit-bars result">—</div>
+            </div>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Shots</div>
+              <div id="battleshipShots" class="result">—</div>
+            </div>
+            <details class="model-card" open>
+              <summary>Model &amp; rules</summary>
+              <p>
+                <strong>Game.</strong> One ship occupies one of two candidate cells
+                (marked <code>Q</code>). Fire at a cell. A shot outside the pair is a
+                miss. A shot at a candidate cell measures the ship.
+              </p>
+              <p class="model-rule">
+                <strong>Quantum ship.</strong> The ship is one qubit in
+                <code>|+⟩ = (|0⟩ + |1⟩)/√2</code>, with <code>|0⟩</code> the first
+                candidate cell and <code>|1⟩</code> the second. A candidate-cell shot is
+                a projective measurement; a miss collapses the qubit to the other cell.
+              </p>
+              <p class="hint">
+                <strong>Classical twin.</strong> A hidden classical bit in one of the same
+                two cells gives the same shot statistics. This toy makes measurement
+                collapse visible; it is not a demonstration of quantum advantage.
+              </p>
+            </details>
+            <details>
+              <summary>Program</summary>
+              <pre id="battleshipProgramText" class="program-text"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="calculatorPanel" class="panel game-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">C</span>
+            <h2>Atom calculator (0–10)</h2>
+          </div>
+          <span class="gate-badge">Classical reversible · 12 qubits</span>
+        </div>
+
+        <div id="calculatorStatus" class="game-status">
+          Enter two numbers from 0 to 10, choose + or −, then press Compute.
+        </div>
+
+        <div class="qttt-layout">
+          <div class="qttt-main">
+            <div class="calculator-display">
+              <div id="calculatorExpr" class="calculator-expr">A + B</div>
+              <div id="calculatorResult" class="calculator-result">0</div>
+              <div id="calculatorBits" class="calculator-bits">A = 0 · B = 0</div>
+              <div id="calculatorHistogram" class="calculator-histogram">—</div>
+            </div>
+
+            <div class="calculator-inputs">
+              <label>
+                <span>A (0–10)</span>
+                <input id="calculatorA" type="number" min="0" max="10" step="1" value="0" />
+              </label>
+              <label>
+                <span>B (0–10)</span>
+                <input id="calculatorB" type="number" min="0" max="10" step="1" value="0" />
+              </label>
+              <label>
+                <span>Operation</span>
+                <select id="calculatorOp">
+                  <option value="+">+</option>
+                  <option value="-">−</option>
+                </select>
+              </label>
+              <label>
+                <span>Mode</span>
+                <select id="calculatorMode">
+                  <option value="classical">Classical reversible</option>
+                  <option value="quantum">Quantum superposition</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="step-row calculator-actions">
+              <button id="calculatorCompute" class="run-button" type="button">Compute</button>
+              <button id="calculatorStep" class="tool-button" type="button">Step</button>
+            </div>
+          </div>
+
+          <div class="qttt-side">
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Current gate</div>
+              <div id="calculatorGate" class="result">—</div>
+            </div>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Registers</div>
+              <pre id="calculatorRegisters" class="result gate-state">—</pre>
+            </div>
+            <div class="gate-lab-block">
+              <div class="gate-lab-label">Resources</div>
+              <pre id="calculatorResource" class="result gate-state">—</pre>
+            </div>
+            <details class="model-card" open>
+              <summary>Model &amp; rules</summary>
+              <p>
+                <strong>Arithmetic.</strong> Inputs A and B are 5-bit registers (0–10);
+                A is preserved and B is overwritten by the 5-bit result. Addition uses a
+                Cuccaro ripple-carry adder: MAJ/UMA blocks made of X, CNOT and logical
+                Toffoli gates. Each Toffoli is expanded into 2 H + 7 T/T† + 6 CNOT
+                primitive gates.
+              </p>
+              <p class="model-rule">
+                <strong>Subtraction.</strong> B is bitwise-complemented and the initial
+                carry is set to 1; the circuit computes A − B modulo 32. Results in
+                16–31 are displayed as negative two's-complement values.
+              </p>
+              <p class="hint">
+                <strong>Entanglement.</strong> In classical mode the H/T/CNOT Toffoli
+                expansion creates transient superposition, but with computational-basis
+                controls the state remains a product state; minimum qubit purity stays 1.
+                In quantum mode A can be prepared as |+⟩^3 over 0–7, deterministic 0–10
+                (UCRy tree), or postselected 0–10 (H + ancilla comparator + flag readout
+                + retry, success 11/16); the final B register is a probability
+                distribution with genuine entanglement.
+              </p>
+            </details>
+            <details>
+              <summary>Gate program</summary>
+              <pre id="calculatorProgramText" class="program-text"></pre>
+            </details>
+            <details>
+              <summary>Physical model</summary>
+              <p class="hint">
+                The calculator lives in a 4×4 active patch (16 atoms, 12 used) and uses an
+                ideal 12-qubit statevector for H/T/CNOT. Toffoli is expanded into
+                2 H + 7 T/T† + 6 CNOT gates; H/CZ have the pulse-level model in Gate lab,
+                and T/T† are treated as ideal virtual-Z phases here. The full Lindblad
+                density matrix of 12 qubits is not simulated. The 100×100 and 1000×1000
+                arrays can host many such patches or encoded logical qubits later.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="terminal-panel" aria-label="Operation terminal">
+      <div class="terminal-head">
+        <div>
+          <span class="eyebrow">Operation terminal</span>
+          <span class="terminal-title">Atom-array actions with timestamps</span>
+        </div>
+        <button id="terminalClear" class="tool-button" type="button">Clear</button>
+      </div>
+      <pre id="terminalLog" class="terminal-log"></pre>
+    </section>
+
+    <footer class="footer">
+      v0.18 · A walk · B QTTT · C atom calculator · D exact density · E surface-code patch ·
+      F gate lab · G CHSH · H BB84 · I quantum battleship · MOT → ODT loading → MOT off → image →
+      rearrange → spin prep → gate/evolution/game → measure → reset.
+    </footer>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
