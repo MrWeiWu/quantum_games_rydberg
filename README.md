@@ -60,24 +60,21 @@ The repository includes `.github/workflows/pages.yml` for GitHub Pages:
 4. The workflow deploys the site; the project URL is
    `https://mrweiwu.github.io/quantum_games_rydberg/`.
 
-For a custom domain, set it under **Settings → Pages → Custom domain**. GitHub
-Pages expects a `CNAME` file containing the exact hostname; add that file before
-or together with the setting.
+The configured custom domain is `https://atoms.weiwu.org/`. The repository
+contains `CNAME` with `atoms.weiwu.org`; GitHub Pages will redirect the
+`mrweiwu.github.io` project URL to this custom domain once DNS is configured.
 
 ### Cloudflare DNS
 
-Recommended: use a subdomain such as `lab.example.com`.
+This project uses the subdomain `atoms.weiwu.org`.
 
-1. In Cloudflare DNS, add `CNAME` `lab` → `mrweiwu.github.io`.
+1. In Cloudflare DNS, add `CNAME` `atoms` → `mrweiwu.github.io`.
 2. Start with the proxy set to **DNS only** (grey cloud) so GitHub Pages can
    issue its certificate and verify the domain.
 3. After GitHub reports the domain is verified and HTTPS is available, enable
    **Enforce HTTPS** in GitHub Pages.
 4. Optionally turn the Cloudflare proxy back on and set SSL/TLS to
    **Full (strict)**. Do not use **Flexible**.
-
-For an apex domain, use a Cloudflare CNAME at `@` (CNAME flattening) or the four
-GitHub Pages A records; a subdomain is simpler and less error-prone.
 
 ## Project layout
 
