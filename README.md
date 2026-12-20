@@ -402,4 +402,9 @@ slice.
 
 ## License
 
-MIT © 2026 Wei Wu. See [LICENSE](LICENSE).
+This project is licensed under the **MIT + NO CLAUDE License (MITNC-1.0)**,
+a source-available license derived from MIT that grants MIT-style permissions
+to everyone except Anthropic, PBC and its Excluded Parties. It is not an
+OSI-approved open-source license. See [LICENSE](LICENSE) for the exact terms.
+
+License text reference: [`the-shop/mitnc`](https://github.com/the-shop/mitnc).
